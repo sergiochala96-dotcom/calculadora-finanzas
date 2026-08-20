@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raíz — Calculadora para subir de peso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Sora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde-oscuro:#1B4332;
+    --verde-medio:#3E9469;
+    --verde-claro:#DCF2E3;
+    --azul-oscuro:#1D3557;
+    --azul-medio:#4C7EA6;
+    --blanco:#FFFFFF;
+    --crema:#F5FAF6;
+    --linea:#D7E6DC;
+    --texto-suave:#5C6F65;
+    --sombra:0 12px 32px -16px rgba(27,67,50,0.25);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--crema);
+    color:var(--verde-oscuro);
+    font-family:'Sora',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3, .display{
+    font-family:'Fraunces',serif;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* ===== NAV ===== */
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px clamp(20px,5vw,64px);
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Fraunces',serif;font-weight:600;font-size:1.15rem;color:var(--verde-oscuro);
+  }
+  .logo-mark{
+    width:28px;height:28px;border-radius:50%;
+    background:linear-gradient(135deg,var(--verde-medio),var(--azul-medio));
+    flex-shrink:0;
+  }
+  .nav-tag{
+    font-size:0.78rem;color:var(--texto-suave);
+    border:1px solid var(--linea);padding:6px 14px;border-radius:999px;
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;
+    padding:20px clamp(20px,5vw,64px) 60px;align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(2.4rem,4.2vw,3.6rem);line-height:1.05;font-weight:600;
+    color:var(--verde-oscuro);
+  }
+  .hero h1 em{font-style:italic;color:var(--azul-medio);font-weight:600;}
+  .hero p{
+    margin-top:18px;font-size:1.05rem;line-height:1.6;color:var(--texto-suave);max-width:46ch;
+  }
+  .hero-stats{display:flex;gap:28px;margin-top:32px;}
+  .hero-stat b{display:block;font-family:'Fraunces',serif;font-size:1.6rem;color:var(--verde-oscuro);}
+  .hero-stat span{font-size:0.8rem;color:var(--texto-suave);}
+
+  .hero-visual{
+    background:linear-gradient(180deg,var(--verde-claro) 0%, #EAF6EE 100%);
+    border-radius:28px;
+    height:340px;position:relative;overflow:hidden;
+    border:1px solid var(--linea);
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .hero-visual svg{width:100%;height:100%;}
+
+  /* ===== SECTION WRAP ===== */
+  section{padding:0 clamp(20px,5vw,64px);}
+  .section-head{max-width:640px;margin:0 auto 30px;text-align:left;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:0.72rem;letter-spacing:0.14em;
+    text-transform:uppercase;color:var(--azul-medio);font-weight:600;
+  }
+  .section-head h2{font-size:clamp(1.6rem,2.6vw,2.1rem);margin-top:8px;font-weight:600;}
+
+  /* ===== CALCULATOR GRID ===== */
+  .calc-wrap{
+    display:grid;grid-template-columns:0.95fr 1.05fr;gap:26px;
+    margin:10px 0 70px;
+  }
+  .card{
+    background:var(--blanco);border:1px solid var(--linea);
+    border-radius:22px;padding:32px;box-shadow:var(--sombra);
+  }
+  .field{margin-bottom:18px;}
+  .field label{
+    display:block;font-size:0.82rem;font-weight:600;color:var(--verde-oscuro);margin-bottom:7px;
+  }
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  input[type=number], select{
+    width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--linea);
+    background:var(--crema);font-family:'Sora',sans-serif;font-size:0.95rem;color:var(--verde-oscuro);
+    outline:none;transition:border-color .15s ease, background .15s ease;
+  }
+  input[type=number]:focus, select:focus{border-color:var(--verde-medio);background:var(--blanco);}
+  .segmented{display:flex;gap:8px;}
+  .segmented button{
+    flex:1;padding:11px 8px;border-radius:12px;border:1.5px solid var(--linea);
+    background:var(--crema);color:var(--texto-suave);font-family:'Sora',sans-serif;font-size:0.86rem;
+    cursor:pointer;transition:.15s ease;font-weight:600;
+  }
+  .segmented button.active{
+    background:var(--verde-oscuro);border-color:var(--verde-oscuro);color:var(--blanco);
+  }
+  .primary-btn{
+    width:100%;margin-top:8px;padding:15px;border-radius:14px;border:none;
+    background:linear-gradient(135deg,var(--verde-medio),var(--verde-oscuro));
+    color:var(--blanco);font-family:'Sora',sans-serif;font-weight:700;font-size:0.98rem;
+    cursor:pointer;letter-spacing:0.01em;transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 10px 24px -10px rgba(27,67,50,0.55);
+  }
+  .primary-btn:hover{transform:translateY(-2px);}
+  .warn{
+    display:none;margin-top:14px;padding:12px 14px;border-radius:12px;
+    background:#FFF6E9;border:1px solid #F2D9A8;color:#8A6216;font-size:0.85rem;line-height:1.5;
+  }
+  .warn.show{display:block;}
+
+  /* ===== RESULTS CARD ===== */
+  .results-card{display:flex;flex-direction:column;gap:22px;}
+  .placeholder{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:10px;padding:40px 20px;color:var(--texto-suave);flex:1;
+  }
+  .placeholder svg{width:64px;height:64px;opacity:0.5;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .stat-box{
+    background:var(--crema);border:1px solid var(--linea);border-radius:14px;padding:16px 18px;
+  }
+  .stat-box span{font-size:0.74rem;color:var(--texto-suave);text-transform:uppercase;letter-spacing:0.04em;}
+  .stat-box b{display:block;font-family:'Fraunces',serif;font-size:1.5rem;margin-top:4px;color:var(--verde-oscuro);}
+
+  .target-panel{
+    background:linear-gradient(160deg,var(--azul-oscuro), #234C73);
+    border-radius:18px;padding:26px;color:var(--blanco);position:relative;overflow:hidden;
+  }
+  .target-panel .row{display:flex;justify-content:space-between;align-items:flex-end;}
+  .target-panel .kcal-big{font-family:'Fraunces',serif;font-size:2.6rem;font-weight:600;line-height:1;}
+  .target-panel .kcal-label{font-size:0.78rem;opacity:0.75;margin-top:6px;}
+  .target-panel .rate-pill{
+    font-size:0.78rem;background:rgba(255,255,255,0.14);padding:6px 12px;border-radius:999px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  input[type=range]{
+    width:100%;margin-top:20px;-webkit-appearance:none;appearance:none;height:6px;
+    border-radius:999px;background:rgba(255,255,255,0.25);outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+    background:var(--blanco);border:4px solid var(--verde-medio);cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,0.3);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:22px;height:22px;border-radius:50%;background:var(--blanco);
+    border:4px solid var(--verde-medio);cursor:pointer;
+  }
+  .slider-scale{display:flex;justify-content:space-between;font-size:0.72rem;opacity:0.65;margin-top:8px;font-family:'IBM Plex Mono',monospace;}
+
+  .growth-row{display:flex;gap:18px;align-items:center;margin-top:4px;}
+  .growth-visual{width:86px;height:110px;flex-shrink:0;}
+  .growth-text{flex:1;}
+  .growth-text .weeks{font-family:'Fraunces',serif;font-size:1.7rem;color:var(--verde-oscuro);}
+  .growth-text p{margin:4px 0 0;font-size:0.85rem;color:var(--texto-suave);line-height:1.5;}
+
+  /* ===== DIET SECTION ===== */
+  .diet-tabs{display:flex;gap:10px;margin-bottom:26px;flex-wrap:wrap;}
+  .diet-tab{
+    padding:11px 20px;border-radius:999px;border:1.5px solid var(--linea);background:var(--blanco);
+    color:var(--texto-suave);font-family:'Sora',sans-serif;font-weight:600;font-size:0.88rem;
+    cursor:pointer;transition:.15s ease;
+  }
+  .diet-tab.active{background:var(--verde-claro);border-color:var(--verde-medio);color:var(--verde-oscuro);}
+
+  .diet-meta{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+    background:var(--verde-claro);border-radius:16px;padding:18px 22px;margin-bottom:20px;
+  }
+  .diet-meta .scale-label{font-size:0.85rem;color:var(--verde-oscuro);}
+  .diet-meta .scale-value{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--azul-oscuro);font-size:1rem;}
+
+  .meal-groups{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:60px;}
+  .meal-card{
+    background:var(--blanco);border:1px solid var(--linea);border-radius:18px;padding:22px;
+  }
+  .meal-card h3{
+    font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--azul-medio);
+    font-family:'IBM Plex Mono',monospace;font-weight:600;margin-bottom:14px;
+  }
+  .food-item{
+    display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;
+    border-bottom:1px dashed var(--linea);gap:10px;
+  }
+  .food-item:last-child{border-bottom:none;}
+  .food-item .fname{font-size:0.92rem;color:var(--verde-oscuro);}
+  .food-item .fkcal{font-family:'IBM Plex Mono',monospace;font-size:0.86rem;color:var(--texto-suave);white-space:nowrap;}
+
+  /* ===== MEALS SLIDER ===== */
+  .meals-card{
+    display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;margin-bottom:70px;
+  }
+  .meals-card .txt h3{font-size:1.15rem;font-weight:600;margin-bottom:6px;}
+  .meals-card .txt p{margin:0;color:var(--texto-suave);font-size:0.9rem;max-width:44ch;}
+  .meal-count-box{text-align:center;}
+  .meal-count-box .count{font-family:'Fraunces',serif;font-size:2.3rem;color:var(--verde-oscuro);}
+  .meal-count-box input[type=range]{width:160px;accent-color:var(--verde-medio);}
+  .meals-card input[type=range]{
+    background:var(--linea);
+  }
+  .meals-card input[type=range]::-webkit-slider-thumb{border-color:var(--azul-medio);}
+
+  footer{
+    border-top:1px solid var(--linea);padding:30px clamp(20px,5vw,64px) 50px;
+    color:var(--texto-suave);font-size:0.82rem;line-height:1.6;text-align:center;
+  }
+
+  @media (max-width:880px){
+    .hero{grid-template-columns:1fr;}
+    .calc-wrap{grid-template-columns:1fr;}
+    .meal-groups{grid-template-columns:1fr;}
+    .meals-card{grid-template-columns:1fr;text-align:center;}
+    .meal-count-box input[type=range]{width:100%;}
+  }
+
+  :focus-visible{outline:3px solid var(--azul-medio);outline-offset:2px;}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span class="logo-mark"></span>Raíz</div>
+  <div class="nav-tag">Calculadora de aumento de peso</div>
+</nav>
+
+<div class="hero">
+  <div>
+    <h1>Cada caloría<br>es una <em>semilla</em>.</h1>
+    <p>Calcula tu meta calórica diaria para subir de peso de forma saludable, ajusta las porciones con un solo control y observa cómo tu plan crece contigo.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><b>3</b><span>planes de alimentación</span></div>
+      <div class="hero-stat"><b>100%</b><span>ajustable a tu ritmo</span></div>
+      <div class="hero-stat"><b>0.2–0.6kg</b><span>rango saludable / semana</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="150" cy="270" rx="110" ry="14" fill="#1B4332" opacity="0.08"/>
+      <path d="M150 270 C 145 210, 160 160, 150 100" stroke="#3E9469" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M150 220 C 130 210, 110 215, 100 195" stroke="#3E9469" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M150 180 C 170 170, 190 175, 200 155" stroke="#3E9469" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M150 140 C 130 130, 118 128, 108 108" stroke="#3E9469" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="97" cy="190" rx="20" ry="12" fill="#4C7EA6" transform="rotate(-25 97 190)"/>
+      <ellipse cx="203" cy="150" rx="22" ry="13" fill="#4C7EA6" transform="rotate(20 203 150)"/>
+      <ellipse cx="104" cy="103" rx="20" ry="12" fill="#3E9469" transform="rotate(-30 104 103)"/>
+      <circle cx="150" cy="95" r="16" fill="#1B4332"/>
+    </svg>
+  </div>
+</div>
+
+<section id="calc">
+  <div class="section-head">
+    <div class="eyebrow">Paso 1</div>
+    <h2>Cuéntanos de ti</h2>
+  </div>
+
+  <div class="calc-wrap">
+    <div class="card">
+      <div class="field">
+        <label>¿Con qué te identificas?</label>
+        <div class="segmented" id="sexSeg">
+          <button type="button" data-val="hombre" class="active">Hombre</button>
+          <button type="button" data-val="mujer">Mujer</button>
+          <button type="button" data-val="otro">Prefiero no decir</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="age">Edad (años)</label>
+          <input type="number" id="age" min="14" max="90" value="28">
+        </div>
+        <div class="field">
+          <label for="height">Estatura (cm)</label>
+          <input type="number" id="height" min="120" max="230" value="170">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="weight">Peso actual (kg)</label>
+          <input type="number" id="weight" min="30" max="250" value="60" step="0.1">
+        </div>
+        <div class="field">
+          <label for="targetWeight">Peso objetivo (kg)</label>
+          <input type="number" id="targetWeight" min="30" max="250" value="66" step="0.1">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="activity">Nivel de actividad</label>
+        <select id="activity">
+          <option value="1.2">Sedentario (poco o ningún ejercicio)</option>
+          <option value="1.375" selected>Ligero (ejercicio 1–3 días/semana)</option>
+          <option value="1.55">Moderado (ejercicio 3–5 días/semana)</option>
+          <option value="1.725">Alto (ejercicio 6–7 días/semana)</option>
+          <option value="1.9">Muy alto (trabajo físico o 2x/día)</option>
+        </select>
+      </div>
+
+      <button class="primary-btn" id="calcBtn">Calcular mi plan</button>
+      <div class="warn" id="warnBox"></div>
+    </div>
+
+    <div class="card results-card" id="resultsCard">
+      <div class="placeholder" id="placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3E9469" stroke-width="1.5"><path d="M12 3v18M5 10l7-7 7 7M5 21h14"/></svg>
+        <p>Completa tus datos y presiona <b>Calcular mi plan</b> para ver tu meta calórica, tu ritmo de aumento y tu plan de alimentación.</p>
+      </div>
+
+      <div id="resultsContent" style="display:none;">
+        <div class="stat-grid">
+          <div class="stat-box"><span>Metabolismo basal</span><b id="bmrOut">–</b></div>
+          <div class="stat-box"><span>Mantenimiento diario</span><b id="tdeeOut">–</b></div>
+        </div>
+
+        <div class="target-panel">
+          <div class="row">
+            <div>
+              <div class="kcal-big"><span id="kcalOut">–</span> <span style="font-size:1rem;font-weight:400;">kcal/día</span></div>
+              <div class="kcal-label">Tu meta calórica diaria — ajústala si quieres ir más rápido o más despacio</div>
+            </div>
+            <div class="rate-pill" id="ratePill">+0 kcal</div>
+          </div>
+          <input type="range" id="calSlider" min="0" max="100" value="40">
+          <div class="slider-scale"><span>Mantenimiento</span><span>Aumento acelerado</span></div>
+
+          <div class="growth-row">
+            <svg class="growth-visual" id="growthSvg" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="50" cy="122" rx="34" ry="7" fill="#ffffff" opacity="0.15"/>
+              <path id="stemPath" d="M50 122 L50 122" stroke="#DCF2E3" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <g id="leaves" opacity="0"></g>
+            </svg>
+            <div class="growth-text">
+              <div class="weeks" id="weeksOut" style="color:#ffffff;">–</div>
+              <p id="weeksNote" style="color:rgba(255,255,255,0.75);">Ajusta el control para ver el tiempo estimado hacia tu meta.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="dietas">
+  <div class="section-head">
+    <div class="eyebrow">Paso 2</div>
+    <h2>Elige tu plan de alimentación</h2>
+  </div>
+
+  <div class="diet-tabs" id="dietTabs">
+    <button class="diet-tab active" data-plan="proteico">Plan Proteico</button>
+    <button class="diet-tab" data-plan="balanceado">Plan Balanceado</button>
+    <button class="diet-tab" data-plan="vegetariano">Plan Vegetariano</button>
+  </div>
+
+  <div class="diet-meta">
+    <span class="scale-label">Porciones ajustadas a tu meta calórica actual</span>
+    <span class="scale-value" id="scaleOut">×1.0 porciones</span>
+  </div>
+
+  <div class="meal-groups" id="mealGroups"></div>
+
+  <div class="meals-card card">
+    <div class="txt">
+      <h3>¿Cuántas comidas al día prefieres?</h3>
+      <p>Divide tu meta calórica en más o menos comidas para que se ajuste a tu rutina, sin cambiar el total del día.</p>
+    </div>
+    <div class="meal-count-box">
+      <div class="count" id="mealCountOut">4</div>
+      <input type="range" id="mealsSlider" min="3" max="6" value="4" step="1">
+      <div class="slider-scale" style="color:var(--texto-suave);"><span>3</span><span>6</span></div>
+      <div style="margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:0.82rem;color:var(--azul-oscuro);" id="perMealOut">≈ – kcal / comida</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Raíz es una herramienta educativa que ofrece estimaciones generales basadas en fórmulas de uso común (Mifflin-St Jeor).
+  No sustituye la evaluación de un médico o nutricionista, especialmente si tienes alguna condición de salud.
+</footer>
+
+<script>
+  const dietPlans = {
+    proteico: [
+      { group: 'Desayuno', items: [
+        { name: 'Avena con leche entera y mantequilla de maní', kcal: 450 },
+        { name: 'Huevos revueltos con aguacate', kcal: 350 },
+      ]},
+      { group: 'Almuerzo', items: [
+        { name: 'Pechuga de pollo, arroz y frijoles', kcal: 650 },
+        { name: 'Ensalada con aceite de oliva', kcal: 150 },
+      ]},
+      { group: 'Merienda', items: [
+        { name: 'Batido de proteína con banano y leche', kcal: 400 },
+        { name: 'Yogur griego con granola y miel', kcal: 300 },
+      ]},
+      { group: 'Cena', items: [
+        { name: 'Salmón con papa al horno y vegetales', kcal: 550 },
+        { name: 'Nueces mixtas (30g)', kcal: 200 },
+      ]},
+    ],
+    balanceado: [
+      { group: 'Desayuno', items: [
+        { name: 'Avena con frutas y semillas de chía', kcal: 350 },
+        { name: 'Sándwich de pavo integral con queso', kcal: 400 },
+      ]},
+      { group: 'Almuerzo', items: [
+        { name: 'Arroz con pollo y ensalada', kcal: 600 },
+        { name: 'Fruta con mantequilla de maní', kcal: 250 },
+      ]},
+      { group: 'Merienda', items: [
+        { name: 'Batido de frutas con leche', kcal: 300 },
+        { name: 'Yogur con granola', kcal: 250 },
+      ]},
+      { group: 'Cena', items: [
+        { name: 'Pasta integral con carne molida y vegetales', kcal: 550 },
+      ]},
+    ],
+    vegetariano: [
+      { group: 'Desayuno', items: [
+        { name: 'Avena con leche de almendras, banano y nueces', kcal: 400 },
+        { name: 'Tostadas integrales con aguacate y huevo', kcal: 400 },
+      ]},
+      { group: 'Almuerzo', items: [
+        { name: 'Bowl de quinoa, garbanzos, vegetales y tahini', kcal: 600 },
+        { name: 'Hummus con pan pita y zanahoria', kcal: 250 },
+      ]},
+      { group: 'Merienda', items: [
+        { name: 'Batido verde con proteína vegetal y mango', kcal: 350 },
+        { name: 'Yogur natural con granola y miel', kcal: 300 },
+      ]},
+      { group: 'Cena', items: [
+        { name: 'Tofu salteado con arroz y vegetales', kcal: 550 },
+      ]},
+    ],
+  };
+
+  let state = {
+    tdee: null, bmr: null, currentWeight: null, targetWeight: null,
+    minCal: 0, maxCal: 0, currentPlan: 'proteico', mealsCount: 4,
+  };
+
+  const $ = id => document.getElementById(id);
+
+  // sex segmented control
+  document.querySelectorAll('#sexSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sexSeg button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  function getSex(){
+    return document.querySelector('#sexSeg button.active').dataset.val;
+  }
+
+  function calcBMR(sex, weight, height, age){
+    if(sex === 'hombre') return 10*weight + 6.25*height - 5*age + 5;
+    if(sex === 'mujer') return 10*weight + 6.25*height - 5*age - 161;
+    return 10*weight + 6.25*height - 5*age - 78; // promedio neutral
+  }
+
+  $('calcBtn').addEventListener('click', () => {
+    const sex = getSex();
+    const age = parseFloat($('age').value);
+    const height = parseFloat($('height').value);
+    const weight = parseFloat($('weight').value);
+    const targetWeight = parseFloat($('targetWeight').value);
+    const activity = parseFloat($('activity').value);
+    const warnBox = $('warnBox');
+    warnBox.classList.remove('show');
+    warnBox.textContent = '';
+
+    if(!age || !height || !weight || !targetWeight){
+      warnBox.textContent = 'Por favor completa todos los campos con valores válidos.';
+      warnBox.classList.add('show');
+      return;
+    }
+    if(targetWeight <= weight){
+      warnBox.textContent = 'Esta calculadora está diseñada para aumento de peso: tu peso objetivo debe ser mayor a tu peso actual.';
+      warnBox.classList.add('show');
+      return;
+    }
+
+    const bmr = calcBMR(sex, weight, height, age);
+    const tdee = bmr * activity;
+
+    state.bmr = bmr;
+    state.tdee = tdee;
+    state.currentWeight = weight;
+    state.targetWeight = targetWeight;
+    state.minCal = tdee;
+    state.maxCal = tdee + 750; // tope saludable de superávit
+
+    $('bmrOut').textContent = Math.round(bmr).toLocaleString('es') + ' kcal';
+    $('tdeeOut').textContent = Math.round(tdee).toLocaleString('es') + ' kcal';
+
+    $('placeholder').style.display = 'none';
+    $('resultsContent').style.display = 'block';
+
+    $('calSlider').value = 40; // ~+300kcal por defecto
+    updateFromSlider();
+  });
+
+  $('calSlider').addEventListener('input', updateFromSlider);
+
+  function updateFromSlider(){
+    if(state.tdee === null) return;
+    const pct = parseFloat($('calSlider').value) / 100;
+    const target = state.minCal + pct * (state.maxCal - state.minCal);
+    const surplus = target - state.minCal;
+
+    $('kcalOut').textContent = Math.round(target).toLocaleString('es');
+    $('ratePill').textContent = '+' + Math.round(surplus) + ' kcal';
+
+    // weeks to goal: 7700 kcal ≈ 1kg
+    let weeksOutEl = $('weeksOut');
+    let weeksNoteEl = $('weeksNote');
+    if(surplus < 30){
+      weeksOutEl.textContent = '— —';
+      weeksNoteEl.textContent = 'Con este nivel de calorías te mantienes en tu peso actual. Sube el control para empezar a ganar peso.';
+    } else {
+      const kgToGain = state.targetWeight - state.currentWeight;
+      const totalKcalNeeded = kgToGain * 7700;
+      const days = totalKcalNeeded / surplus;
+      const weeks = days / 7;
+      const kgPerWeek = (surplus * 7) / 7700;
+      weeksOutEl.textContent = Math.max(1, Math.round(weeks)) + ' semanas';
+      weeksNoteEl.textContent = 'Ritmo estimado: ' + kgPerWeek.toFixed(2) + ' kg por semana. '
+        + (kgPerWeek > 0.6 ? 'Este ritmo es alto: considera bajar el control un poco.' : 'Un ritmo dentro del rango saludable.');
+    }
+
+    updateGrowthVisual(pct);
+    renderDiet();
+    updateMealsSplit();
+  }
+
+  function updateGrowthVisual(pct){
+    const stem = $('stemPath');
+    const leaves = $('leaves');
+    const h = 20 + pct * 90; // stem height
+    const topY = 122 - h;
+    stem.setAttribute('d', `M50 122 L50 ${topY.toFixed(1)}`);
+
+    let leafSvg = '';
+    const stops = [0.25, 0.45, 0.65, 0.85];
+    stops.forEach((s, i) => {
+      if(pct >= s){
+        const y = 122 - h * (0.35 + i*0.16);
+        const side = i % 2 === 0 ? -1 : 1;
+        leafSvg += `<ellipse cx="${50 + side*14}" cy="${y.toFixed(1)}" rx="13" ry="8" fill="#DCF2E3" transform="rotate(${side*30} ${50+side*14} ${y.toFixed(1)})"/>`;
+      }
+    });
+    leaves.innerHTML = leafSvg;
+    leaves.setAttribute('opacity', pct > 0.05 ? '1' : '0');
+  }
+
+  // diet tabs
+  document.querySelectorAll('.diet-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.diet-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.currentPlan = tab.dataset.plan;
+      renderDiet();
+    });
+  });
+
+  function renderDiet(){
+    const plan = dietPlans[state.currentPlan];
+    const baseTotal = plan.reduce((sum, g) => sum + g.items.reduce((s,i) => s+i.kcal, 0), 0);
+
+    let target = baseTotal;
+    if(state.tdee !== null){
+      const pct = parseFloat($('calSlider').value) / 100;
+      target = state.minCal + pct * (state.maxCal - state.minCal);
+    }
+    const scale = target / baseTotal;
+    $('scaleOut').textContent = '×' + scale.toFixed(2) + ' porciones';
+
+    const container = $('mealGroups');
+    container.innerHTML = '';
+    plan.forEach(group => {
+      const card = document.createElement('div');
+      card.className = 'meal-card';
+      let itemsHtml = group.items.map(item => {
+        const adjusted = Math.round(item.kcal * scale);
+        return `<div class="food-item"><span class="fname">${item.name}</span><span class="fkcal mono">${adjusted} kcal</span></div>`;
+      }).join('');
+      card.innerHTML = `<h3>${group.group}</h3>${itemsHtml}`;
+      container.appendChild(card);
+    });
+  }
+
+  $('mealsSlider').addEventListener('input', () => {
+    state.mealsCount = parseInt($('mealsSlider').value);
+    $('mealCountOut').textContent = state.mealsCount;
+    updateMealsSplit();
+  });
+
+  function updateMealsSplit(){
+    if(state.tdee === null) return;
+    const pct = parseFloat($('calSlider').value) / 100;
+    const target = state.minCal + pct * (state.maxCal - state.minCal);
+    const perMeal = target / state.mealsCount;
+    $('perMealOut').textContent = '≈ ' + Math.round(perMeal).toLocaleString('es') + ' kcal / comida';
+  }
+
+  renderDiet();
+</script>
+</body>
+</html>
